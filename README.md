@@ -237,15 +237,15 @@ your middleware runs before the upgrade.
 Any router that takes an `http.Handler` (go-zero, Kratos, Huma) works through
 `chanxhttp.Handler`. See [Frameworks](https://go.chanx.dev/frameworks/).
 
-## With Python and Node
+## With Python, Node and Rust
 
-chanx-go is the third implementation of the [chanx](https://github.com/chanx-dev/chanx)
-protocol, after Python and [chanx-js](https://js.chanx.dev/). A Go
-server sends the same frames and publishes the same AsyncAPI document, so existing chanx
+chanx-go is one of four implementations of the [chanx](https://github.com/chanx-dev/chanx)
+protocol, with Python, [chanx-js](https://js.chanx.dev/) and
+[chanx-rs](https://rs.chanx.dev/). A Go server sends the same frames and publishes the same AsyncAPI document, so existing chanx
 clients connect to it unchanged.
 
-The Redis layer is wire-compatible with channels_redis, fast-channels and
-`@chanx-js/layers`. A Go worker can push to sockets held by a Django server, and the
+The Redis layer is wire-compatible with channels_redis, fast-channels,
+`@chanx-js/layers` and chanx-rs. A Go worker can push to sockets held by a Django server, and the
 other way round.
 
 Parity is checked by tests against values recorded from Python chanx: validation errors,
@@ -260,7 +260,7 @@ differences, such as strict type checks on payloads, are listed in
 | --- | --- |
 | `go.chanx.dev/v2` | The framework: messages, consumers, topics, engine, publisher, `nethttp`, `asyncapi`, `chanxtest`, `auth`, the Go client and `chanx-codegen` |
 | [`.../layers`](layers) | Channel layer interface, in-memory layer and conformance suite. Standard library only, usable without chanx |
-| [`.../layers/redis`](layers/redis) | Redis pub/sub layer, shared with Python and Node |
+| [`.../layers/redis`](layers/redis) | Redis pub/sub layer, shared with Python, Node and Rust |
 | [`.../adapters/gin`](adapters/gin), [`echo`](adapters/echo), [`fiber`](adapters/fiber) | Framework adapters |
 | [`.../examples`](examples) | Python's `sandbox_fastapi` in Go, one entry point per framework |
 
@@ -285,6 +285,8 @@ Every package is listed on [pkg.go.dev](https://pkg.go.dev/go.chanx.dev/v2).
   FastAPI.
 - [chanx-js](https://js.chanx.dev/): TypeScript clients for the
   browser and Node, and a TypeScript server on the same protocol.
+- [chanx-rs](https://rs.chanx.dev/): the Rust implementation, servers and a typed client
+  generator on the same protocol.
 - [chanx-kit](https://kit.chanx.dev/): WebSocket components such as
   notifications, chat and presence, copied into your project in one command.
 

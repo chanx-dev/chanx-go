@@ -26,8 +26,8 @@ features:
     details: 'The document is built from the handlers that serve traffic, so it cannot drift. Typed clients for Go, TypeScript and Python are generated from it.'
   - title: Your framework
     details: 'net/http, chi, gorilla/mux, gin, echo and Fiber. Routes live in your router and your middleware runs before the upgrade.'
-  - title: One protocol with Python and Node
-    details: 'Same frames, same AsyncAPI, same Redis layer as chanx and chanx-js: their clients work unchanged, and Go and Python processes share groups.'
+  - title: One protocol with Python, Node and Rust
+    details: 'Same frames, same AsyncAPI, same Redis layer as chanx, chanx-js and chanx-rs: their clients work unchanged, and Go and Python processes share groups.'
 ---
 
 ## A consumer in Go

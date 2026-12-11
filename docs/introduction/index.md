@@ -6,9 +6,9 @@ needs: routing frames to handlers, validating them, replying, broadcasting to gr
 across processes, topics, authentication, AsyncAPI documentation and testing.
 
 It is the Go implementation of [chanx](https://github.com/chanx-dev/chanx), the
-Python framework on Django Channels and FastAPI, and speaks the same protocol as chanx
-and [chanx-js](https://js.chanx.dev/). A client written for one
-works with all three.
+Python framework on Django Channels and FastAPI, and speaks the same protocol as chanx,
+[chanx-js](https://js.chanx.dev/) and [chanx-rs](https://rs.chanx.dev/). A client written
+for one works with all four.
 
 ## How a frame travels
 

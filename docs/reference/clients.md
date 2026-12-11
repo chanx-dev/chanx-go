@@ -49,6 +49,15 @@ pip install "chanx[cli]"
 chanx generate-client --schema http://localhost:8000/asyncapi.json --output ./chat_client
 ```
 
+## Rust
+
+[chanx-rs](https://rs.chanx.dev/reference/clients) generates a typed Rust client:
+
+```bash
+cargo install chanx-codegen
+curl -s http://localhost:8000/asyncapi.json | chanx-codegen -o src/chat_client -
+```
+
 ## Anything else
 
 Any WebSocket client works: the protocol is JSON frames with an `action`, a `payload` and

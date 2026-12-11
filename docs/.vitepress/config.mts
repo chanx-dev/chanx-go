@@ -109,6 +109,7 @@ export default defineConfig({
         items: [
           { text: 'chanx (Python)', link: 'https://python.chanx.dev' },
           { text: 'chanx-js (TypeScript)', link: 'https://js.chanx.dev/' },
+          { text: 'chanx-rs (Rust)', link: 'https://rs.chanx.dev/' },
           { text: 'chanx-kit', link: 'https://kit.chanx.dev/' },
         ],
       },
