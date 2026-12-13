@@ -53,7 +53,8 @@ func (c *Conn) prepare(typ transport.MessageType, data []byte) (job func(), orde
 	}
 
 	var issues []Issue
-	if raw, ok := obj[protocol.FieldVersion]; ok && raw != nil {
+	// version is a plain int in Python, not an optional one: null is refused.
+	if raw, ok := obj[protocol.FieldVersion]; ok {
 		if _, is := laxInt(raw, protocol.FieldVersion); is != nil {
 			issues = append(issues, *is)
 		}
@@ -236,41 +237,28 @@ func panicText(p any) string {
 	return fmt.Sprint(p)
 }
 
-// decodeMessage validates content against a handler set: with one handler the
-// content validates as that message (a wrong action is a literal_error), with
-// several as a union discriminated by action (the action leads every loc).
+// decodeMessage validates content against a handler set as a union
+// discriminated by action, also when the set has one handler: the action
+// leads every loc.
 func decodeMessage(handlers map[string]*handler, content map[string]any) (*handler, reflect.Value, []Issue, error) {
 	if len(handlers) == 0 {
 		return nil, reflect.Value{}, nil, errNoHandlers
 	}
 	rawAction, present := content[protocol.FieldAction]
-	var h *handler
-	var issues []Issue
-	prefix := []any{}
-	if len(handlers) == 1 {
-		for _, only := range handlers {
-			h = only
-		}
-		if s, ok := rawAction.(string); present && (!ok || s != h.input.Action) {
-			issues = append(issues, Issue{Type: "literal_error", Loc: []any{protocol.FieldAction}, Msg: "Input should be " + schema.PyRepr(h.input.Action)})
-		}
-	} else {
-		if !present {
-			return nil, reflect.Value{}, []Issue{{Type: "union_tag_not_found", Loc: []any{}, Msg: "Unable to extract tag using discriminator 'action'"}}, nil
-		}
-		tag := schema.PyRepr(rawAction)
-		if s, ok := rawAction.(string); ok {
-			tag = s
-			h = handlers[s]
-		}
-		if h == nil {
-			return nil, reflect.Value{}, []Issue{{Type: "union_tag_invalid", Loc: []any{}, Msg: fmt.Sprintf(
-				"Input tag '%s' found using 'action' does not match any of the expected tags: %s", tag, expectedTags(handlers))}}, nil
-		}
-		prefix = []any{h.input.Action}
+	if !present {
+		return nil, reflect.Value{}, []Issue{{Type: "union_tag_not_found", Loc: []any{}, Msg: "Unable to extract tag using discriminator 'action'"}}, nil
 	}
-	msg, more := decodePayload(h.input, content, prefix)
-	issues = append(issues, more...)
+	var h *handler
+	tag := schema.PyRepr(rawAction)
+	if s, ok := rawAction.(string); ok {
+		tag = s
+		h = handlers[s]
+	}
+	if h == nil {
+		return nil, reflect.Value{}, []Issue{{Type: "union_tag_invalid", Loc: []any{}, Msg: fmt.Sprintf(
+			"Input tag '%s' found using 'action' does not match any of the expected tags: %s", tag, expectedTags(handlers))}}, nil
+	}
+	msg, issues := decodePayload(h.input, content, []any{h.input.Action})
 	if len(issues) > 0 {
 		return h, reflect.Value{}, issues, nil
 	}
