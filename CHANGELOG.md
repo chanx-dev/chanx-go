@@ -1,5 +1,10 @@
 # Changelog
 
+## 201.0.0 (2026-12-14)
+
+### Features
+- Carry the chanx contract in the major version: v201 is contract 2, API 1, and import paths move from /v2 to /v201
+
 ## 2.3.1 (2026-12-14)
 
 ### Bug fixes
@@ -10,6 +15,7 @@
 
 ### Maintenance
 - Bump golang.org/x/net to v0.64.0 for GO-2026-7051 and GO-2026-7052
+- **docs**: Publish the audit event before the broadcast, so the spy test cannot look too early
 
 ## 2.3.0 (2026-11-11)
 

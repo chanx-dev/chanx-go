@@ -1,5 +1,10 @@
 # Changelog
 
+## 201.0.0 (2026-12-14)
+
+### Features
+- Carry the chanx contract in the major version: v201 is contract 2, API 1, and import paths move from /v2 to /v201
+
 ## 2.0.0 (2026-10-26)
 
 ### Features

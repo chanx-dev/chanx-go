@@ -1,5 +1,10 @@
 # Changelog
 
+## 201.0.0 (2026-12-14)
+
+### Features
+- Carry the chanx contract in the major version: v201 is contract 2, API 1, and import paths move from /v2 to /v201
+
 ## 2.0.0 (2026-10-26)
 
 ### Features
@@ -8,12 +13,12 @@
 ### Maintenance
 - Release each module at its own version
 
-## 0.2.0 (2026-10-26)
+## 0.2.0 (2026-12-14)
 
 ### Features
 - Move the module path to go.chanx.dev
 
-## 0.1.0 (2026-10-26)
+## 0.1.0 (2026-12-14)
 
 ### Documentation
 - Add readme, guide and agents guide
