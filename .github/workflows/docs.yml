@@ -46,9 +46,9 @@ jobs:
           for page in index.html 404.html; do
             grep -qF "$tag" ".vitepress/dist/$page" || { echo "$page lacks: $tag"; exit 1; }
           done
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/.vitepress/dist
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
