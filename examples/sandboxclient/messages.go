@@ -2,7 +2,7 @@
 
 package sandboxclient
 
-import chanx "go.chanx.dev/v2"
+import chanx "go.chanx.dev/v201"
 
 // Analytics message.
 type AnalyticsMessage struct {

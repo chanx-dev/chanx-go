@@ -6,8 +6,8 @@ package sandboxclient
 import (
 	"context"
 
-	chanx "go.chanx.dev/v2"
-	chanxclient "go.chanx.dev/v2/client"
+	chanx "go.chanx.dev/v201"
+	chanxclient "go.chanx.dev/v201/client"
 )
 
 // AnalyticsChannel is /ws/analytics.

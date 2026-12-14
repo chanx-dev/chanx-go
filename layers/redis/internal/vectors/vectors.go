@@ -1,5 +1,5 @@
 // Package vectors reads the golden vectors in testdata. A copy of layers/internal/vectors:
-// go.chanx.dev/layers/redis/v2 is not under go.chanx.dev/layers/v2, so it cannot import that one.
+// go.chanx.dev/layers/redis/v201 is not under go.chanx.dev/layers/v201, so it cannot import that one.
 package vectors
 
 import (

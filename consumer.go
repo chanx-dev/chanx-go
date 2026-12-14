@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.chanx.dev/v2/protocol"
+	"go.chanx.dev/v201/protocol"
 )
 
 // Operation documents one handler in AsyncAPI. A struct consumer returns them

@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"reflect"
 
-	"go.chanx.dev/layers/v2"
-	"go.chanx.dev/v2/protocol"
+	"go.chanx.dev/layers/v201"
+	"go.chanx.dev/v201/protocol"
 )
 
 // Publisher pushes to sockets from outside one: HTTP handlers, workers, cron

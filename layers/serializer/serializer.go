@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"time"
 
-	"go.chanx.dev/layers/v2"
+	"go.chanx.dev/layers/v201"
 )
 
 // Serializer converts layer messages to bytes and back.

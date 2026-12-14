@@ -1,8 +1,8 @@
 package chanxhttp
 
 import (
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
 )
 
 // MountDocs serves the AsyncAPI page at path, the JSON document at path+".json"

@@ -11,10 +11,10 @@ import (
 
 	"go.chanx.dev/examples/sandbox"
 	"go.chanx.dev/examples/sandboxclient"
-	chanx "go.chanx.dev/v2"
-	chanxclient "go.chanx.dev/v2/client"
-	"go.chanx.dev/v2/codegen"
-	chanxhttp "go.chanx.dev/v2/nethttp"
+	chanx "go.chanx.dev/v201"
+	chanxclient "go.chanx.dev/v201/client"
+	"go.chanx.dev/v201/codegen"
+	chanxhttp "go.chanx.dev/v201/nethttp"
 )
 
 // The committed client is what chanx-codegen writes from Python's document.

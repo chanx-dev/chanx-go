@@ -8,13 +8,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	chanxgin "go.chanx.dev/adapters/gin/v2"
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
-	"go.chanx.dev/v2/chanxtest/adaptertest"
-	"go.chanx.dev/v2/transport"
-	"go.chanx.dev/v2/transport/coderws"
-	"go.chanx.dev/v2/transport/gorillaws"
+	chanxgin "go.chanx.dev/adapters/gin/v201"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
+	"go.chanx.dev/v201/chanxtest/adaptertest"
+	"go.chanx.dev/v201/transport"
+	"go.chanx.dev/v201/transport/coderws"
+	"go.chanx.dev/v201/transport/gorillaws"
 )
 
 func TestAdapter(t *testing.T) {

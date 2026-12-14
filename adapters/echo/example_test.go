@@ -5,9 +5,9 @@ import (
 
 	"github.com/labstack/echo/v5"
 
-	chanxecho "go.chanx.dev/adapters/echo/v2"
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
+	chanxecho "go.chanx.dev/adapters/echo/v201"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
 )
 
 type ChatConsumer struct{}

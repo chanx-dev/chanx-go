@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"go.chanx.dev/layers/v2"
+	"go.chanx.dev/layers/v201"
 )
 
 // Factory returns a fresh, empty layer; Run closes it.

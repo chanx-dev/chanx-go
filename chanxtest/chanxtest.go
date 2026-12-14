@@ -20,9 +20,9 @@ import (
 	"testing"
 	"time"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/internal/schema"
-	"go.chanx.dev/v2/transport"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/internal/schema"
+	"go.chanx.dev/v201/transport"
 )
 
 // Timeout bounds every receive.

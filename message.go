@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"sync"
 
-	"go.chanx.dev/v2/internal/schema"
-	"go.chanx.dev/v2/protocol"
+	"go.chanx.dev/v201/internal/schema"
+	"go.chanx.dev/v201/protocol"
 )
 
 // BaseMessage marks a struct as a chanx message. Embed it with the action in

@@ -19,8 +19,8 @@ import (
 
 	"github.com/coder/websocket"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/protocol"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/protocol"
 )
 
 // Channel is a route's address and the messages it sends.

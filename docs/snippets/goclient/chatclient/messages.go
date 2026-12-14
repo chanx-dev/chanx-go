@@ -2,7 +2,7 @@
 
 package chatclient
 
-import chanx "go.chanx.dev/v2"
+import chanx "go.chanx.dev/v201"
 
 type ChatMessage struct {
 	chanx.BaseMessage `action:"chat"`

@@ -13,10 +13,10 @@ import (
 	"github.com/coder/websocket"
 	"go.uber.org/goleak"
 
-	chanx "go.chanx.dev/v2"
-	chanxclient "go.chanx.dev/v2/client"
-	chanxhttp "go.chanx.dev/v2/nethttp"
-	"go.chanx.dev/v2/protocol"
+	chanx "go.chanx.dev/v201"
+	chanxclient "go.chanx.dev/v201/client"
+	chanxhttp "go.chanx.dev/v201/nethttp"
+	"go.chanx.dev/v201/protocol"
 )
 
 func TestMain(m *testing.M) { goleak.VerifyTestMain(m) }

@@ -3,7 +3,7 @@
 For Fiber v3, on fasthttp.
 
 ```bash
-go get go.chanx.dev/adapters/fiber/v2
+go get go.chanx.dev/adapters/fiber/v201
 ```
 
 <<< @/snippets/frameworks/frameworks.go#fiber

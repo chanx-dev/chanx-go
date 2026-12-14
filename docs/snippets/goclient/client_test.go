@@ -10,10 +10,10 @@ import (
 
 	"go.chanx.dev/docs/snippets/goclient"
 	"go.chanx.dev/docs/snippets/goclient/chatclient"
-	chanx "go.chanx.dev/v2"
-	chanxclient "go.chanx.dev/v2/client"
-	chanxhttp "go.chanx.dev/v2/nethttp"
-	"go.chanx.dev/v2/protocol"
+	chanx "go.chanx.dev/v201"
+	chanxclient "go.chanx.dev/v201/client"
+	chanxhttp "go.chanx.dev/v201/nethttp"
+	"go.chanx.dev/v201/protocol"
 )
 
 func serve(t *testing.T) string {

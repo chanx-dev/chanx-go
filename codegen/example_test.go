@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
-	"go.chanx.dev/v2/codegen"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
+	"go.chanx.dev/v201/codegen"
 )
 
 type ChatMessage struct {

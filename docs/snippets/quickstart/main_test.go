@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"go.chanx.dev/v2/chanxtest"
+	"go.chanx.dev/v201/chanxtest"
 )
 
 // The frames the quick start shows.

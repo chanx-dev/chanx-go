@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"go.chanx.dev/layers/v2/inmemory"
+	"go.chanx.dev/layers/v201/inmemory"
 )
 
 func TestFanOut(t *testing.T) {

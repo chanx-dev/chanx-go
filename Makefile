@@ -1,6 +1,6 @@
 MODULES := . layers layers/redis adapters/gin adapters/echo adapters/fiber examples docs
 
-.PHONY: test lint docs docs-dev release release-dry
+.PHONY: test lint docs docs-dev release release-dry major
 
 test:
 	@for m in $(MODULES); do (cd $$m && go test -race ./...) || exit 1; done
@@ -20,3 +20,9 @@ release:
 
 release-dry:
 	@scripts/release.sh --dry-run
+
+# Move one module to its next major: its path and every import of it. A breaking change
+# needs this first. make major MODULE=layers, or MODULE=. for the root; TO=301 names the
+# major, for a new chanx contract.
+major:
+	@scripts/major.sh $(MODULE) $(TO)

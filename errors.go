@@ -3,7 +3,7 @@ package chanx
 import (
 	"strings"
 
-	"go.chanx.dev/v2/protocol"
+	"go.chanx.dev/v201/protocol"
 )
 
 // ErrorFormat is the shape of error payloads (error_format in Python).

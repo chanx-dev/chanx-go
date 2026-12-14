@@ -39,7 +39,7 @@ jobs:
       # Dead links fail the build. The Go snippets the pages include are tested by CI.
       - run: pnpm build
       # go get resolves every go.chanx.dev module path through this tag, on the home page
-      # and on the 404 page that answers paths like /v2 and /layers/redis/v2.
+      # and on the 404 page that answers paths like /v201 and /layers/redis/v201.
       - name: Check the go-import tag
         run: |
           tag='<meta name="go-import" content="go.chanx.dev git https://github.com/chanx-dev/chanx-go">'

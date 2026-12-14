@@ -19,7 +19,7 @@ gin, echo and Fiber adapters are separate modules, so a net/http user never down
 them:
 
 ```bash
-go get go.chanx.dev/adapters/gin/v2
+go get go.chanx.dev/adapters/gin/v201
 ```
 
 ## What every adapter does

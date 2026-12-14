@@ -7,10 +7,10 @@ import (
 	"os"
 	"os/signal"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
-	chanxhttp "go.chanx.dev/v2/nethttp"
-	"go.chanx.dev/v2/transport/coderws"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
+	chanxhttp "go.chanx.dev/v201/nethttp"
+	"go.chanx.dev/v201/transport/coderws"
 )
 
 type ChatConsumer struct{}

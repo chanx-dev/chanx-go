@@ -18,9 +18,9 @@ import (
 	"github.com/goccy/go-yaml"
 	"github.com/google/jsonschema-go/jsonschema"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/internal/schema"
-	"go.chanx.dev/v2/protocol"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/internal/schema"
+	"go.chanx.dev/v201/protocol"
 )
 
 // Info is the document metadata.

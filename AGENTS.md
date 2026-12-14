@@ -30,6 +30,7 @@ make lint                      # golangci-lint in every module
 docker compose up -d           # Redis on 6393 and 6394 (project chanx-go)
 make release-dry               # each changed module's next version and changelog
 make release                   # bump, changelogs and a signed commit; CI tags on main
+make major MODULE=layers       # move a module's path and imports to the next major
 ```
 
 ## Rules
@@ -40,6 +41,10 @@ make release                   # bump, changelogs and a signed commit; CI tags o
 - **Go floor is 1.25** in every published module's `go.mod`; `examples` and `go.work`
   follow the latest Go. When a dependency's newest release needs a newer Go, pin the
   newest one that does not (see `layers/redis`, `adapters/fiber`).
+- **The major is `contract * 100 + api`.** `v201` is chanx contract 2, API 1. A breaking
+  change needs `make major` first, because the major is in the module path; prefer
+  deprecating and adding. The contract only changes with every other chanx
+  implementation (CONTRIBUTING.md, "The major version").
 - **Layers never import chanx.**
 - **Adapters snapshot what they read** before a framework recycles its context.
 

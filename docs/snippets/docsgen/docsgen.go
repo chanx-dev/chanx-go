@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"os"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
-	chanxhttp "go.chanx.dev/v2/nethttp"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
+	chanxhttp "go.chanx.dev/v201/nethttp"
 )
 
 // #region info

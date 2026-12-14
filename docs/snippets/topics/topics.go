@@ -4,7 +4,7 @@ package topics
 import (
 	"context"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 type PricePayload struct {

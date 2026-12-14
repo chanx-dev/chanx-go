@@ -15,8 +15,8 @@ import (
 	"syscall"
 
 	"go.chanx.dev/examples/sandbox"
-	"go.chanx.dev/v2/asyncapi"
-	chanxhttp "go.chanx.dev/v2/nethttp"
+	"go.chanx.dev/v201/asyncapi"
+	chanxhttp "go.chanx.dev/v201/nethttp"
 )
 
 func main() {

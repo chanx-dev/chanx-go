@@ -15,10 +15,10 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 
-	chanxfiber "go.chanx.dev/adapters/fiber/v2"
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
-	"go.chanx.dev/v2/chanxtest/adaptertest"
+	chanxfiber "go.chanx.dev/adapters/fiber/v201"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
+	"go.chanx.dev/v201/chanxtest/adaptertest"
 )
 
 func TestAdapter(t *testing.T) {

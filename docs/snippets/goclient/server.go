@@ -5,10 +5,10 @@ package goclient
 import (
 	"errors"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
-//go:generate go run go.chanx.dev/v2/cmd/chanx-codegen -o chatclient asyncapi.json
+//go:generate go run go.chanx.dev/v201/cmd/chanx-codegen -o chatclient asyncapi.json
 
 type ChatPayload struct {
 	Message string `json:"message"`

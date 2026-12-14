@@ -7,12 +7,12 @@ require (
 	github.com/gofiber/fiber/v3 v3.5.0
 	github.com/google/jsonschema-go v0.4.3
 	github.com/labstack/echo/v5 v5.4.2
-	go.chanx.dev/adapters/echo/v2 v2.0.0
-	go.chanx.dev/adapters/fiber/v2 v2.0.0
-	go.chanx.dev/adapters/gin/v2 v2.0.0
-	go.chanx.dev/layers/redis/v2 v2.0.0
-	go.chanx.dev/layers/v2 v2.0.0
-	go.chanx.dev/v2 v2.3.1
+	go.chanx.dev/adapters/echo/v201 v201.0.0
+	go.chanx.dev/adapters/fiber/v201 v201.0.0
+	go.chanx.dev/adapters/gin/v201 v201.0.0
+	go.chanx.dev/layers/redis/v201 v201.0.0
+	go.chanx.dev/layers/v201 v201.0.0
+	go.chanx.dev/v201 v201.0.0
 )
 
 require (
@@ -69,10 +69,10 @@ require (
 )
 
 replace (
-	go.chanx.dev/adapters/echo/v2 => ../adapters/echo
-	go.chanx.dev/adapters/fiber/v2 => ../adapters/fiber
-	go.chanx.dev/adapters/gin/v2 => ../adapters/gin
-	go.chanx.dev/layers/redis/v2 => ../layers/redis
-	go.chanx.dev/layers/v2 => ../layers
-	go.chanx.dev/v2 => ../
+	go.chanx.dev/adapters/echo/v201 => ../adapters/echo
+	go.chanx.dev/adapters/fiber/v201 => ../adapters/fiber
+	go.chanx.dev/adapters/gin/v201 => ../adapters/gin
+	go.chanx.dev/layers/redis/v201 => ../layers/redis
+	go.chanx.dev/layers/v201 => ../layers
+	go.chanx.dev/v201 => ../
 )

@@ -1,7 +1,7 @@
 # gin
 
 ```bash
-go get go.chanx.dev/adapters/gin/v2
+go get go.chanx.dev/adapters/gin/v201
 ```
 
 <<< @/snippets/frameworks/frameworks.go#gin

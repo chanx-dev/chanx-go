@@ -3,8 +3,8 @@ package docsgen
 import (
 	"testing"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
 )
 
 type ChatConsumer struct{}

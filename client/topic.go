@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"sync"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 // Topic is a stream multiplexed over a connection.

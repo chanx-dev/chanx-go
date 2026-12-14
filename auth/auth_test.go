@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"testing"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 func TestTokens(t *testing.T) {

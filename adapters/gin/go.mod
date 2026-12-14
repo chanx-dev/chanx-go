@@ -1,10 +1,10 @@
-module go.chanx.dev/adapters/gin/v2
+module go.chanx.dev/adapters/gin/v201
 
 go 1.25.0
 
 require (
 	github.com/gin-gonic/gin v1.12.0
-	go.chanx.dev/v2 v2.3.1
+	go.chanx.dev/v201 v201.0.0
 )
 
 require (
@@ -35,7 +35,7 @@ require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/ugorji/go/codec v1.3.1 // indirect
-	go.chanx.dev/layers/v2 v2.0.0 // indirect
+	go.chanx.dev/layers/v201 v201.0.0 // indirect
 	go.mongodb.org/mongo-driver/v2 v2.5.0 // indirect
 	golang.org/x/arch v0.22.0 // indirect
 	golang.org/x/crypto v0.48.0 // indirect
@@ -46,6 +46,6 @@ require (
 )
 
 replace (
-	go.chanx.dev/layers/v2 => ../../layers
-	go.chanx.dev/v2 => ../../
+	go.chanx.dev/layers/v201 => ../../layers
+	go.chanx.dev/v201 => ../../
 )

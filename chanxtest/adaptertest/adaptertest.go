@@ -22,7 +22,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 // Server is a running app.

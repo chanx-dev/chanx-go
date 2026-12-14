@@ -21,10 +21,10 @@ import (
 	fws "github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
-	"go.chanx.dev/v2/protocol"
-	"go.chanx.dev/v2/transport"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
+	"go.chanx.dev/v201/protocol"
+	"go.chanx.dev/v201/transport"
 )
 
 // Option configures the adapter.

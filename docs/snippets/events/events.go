@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 type NotificationPayload struct {

@@ -3,9 +3,9 @@ package chanxfiber_test
 import (
 	"github.com/gofiber/fiber/v3"
 
-	chanxfiber "go.chanx.dev/adapters/fiber/v2"
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
+	chanxfiber "go.chanx.dev/adapters/fiber/v201"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
 )
 
 type ChatConsumer struct{}

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.chanx.dev/layers/v2"
+	"go.chanx.dev/layers/v201"
 )
 
 func TestInt(t *testing.T) {

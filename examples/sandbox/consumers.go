@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 // ping is shared by every consumer below.

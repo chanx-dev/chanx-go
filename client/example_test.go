@@ -8,9 +8,9 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	chanx "go.chanx.dev/v2"
-	chanxclient "go.chanx.dev/v2/client"
-	chanxhttp "go.chanx.dev/v2/nethttp"
+	chanx "go.chanx.dev/v201"
+	chanxclient "go.chanx.dev/v201/client"
+	chanxhttp "go.chanx.dev/v201/nethttp"
 )
 
 type JoinMessage struct {

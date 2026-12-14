@@ -3,7 +3,7 @@
 For echo v5.
 
 ```bash
-go get go.chanx.dev/adapters/echo/v2
+go get go.chanx.dev/adapters/echo/v201
 ```
 
 <<< @/snippets/frameworks/frameworks.go#echo

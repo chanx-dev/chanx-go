@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 type ChatPayload struct {

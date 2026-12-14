@@ -9,9 +9,11 @@
 #
 # A module releases when a feat, fix, perf or breaking commit touched its directory
 # since its last tag (vX.Y.Z for the root, layers/vX.Y.Z...): fix and perf bump the patch,
-# feat the minor. The major is the chanx contract, shared with chanx and chanx-js, so it
-# is never bumped from commits: a breaking commit is refused, and a new contract forces
-# every module to the new major (with its /vN module path).
+# feat the minor.
+#
+# The major is contract * 100 + api (https://chanx.dev/#versions) and is read from the
+# module path in go.mod. A breaking commit releases the next major once scripts/major.sh
+# has moved the path, and is refused until then, as is a major that ends in 00.
 #
 # Every go.mod then requires the latest version of this repo's modules, each released
 # module gets <dir>/CHANGELOG.md, and one signed "chore(release): ..." commit carries
@@ -52,21 +54,71 @@ cliff_paths() {
 	for ex in $(excludes "$1"); do echo "--exclude-path=$ex" "--exclude-path=$ex/**"; done
 }
 
+# The major a module path names: N for .../vN, and 1 for a path without the suffix,
+# which also covers 0.x.
+path_major() {
+	local path
+	path="$(import_path "$1")"
+	if [[ "$path" =~ /v([0-9]+)$ ]]; then echo "${BASH_REMATCH[1]}"; else echo 1; fi
+}
+
+# A version a module may release: the major its path names, with an api number.
+check_version() {
+	local dir="$1" version="$2" major want
+	major="${version%%.*}"
+	want="$(path_major "$dir")"
+	if [ "$major" -ge 100 ] && [ $((major % 100)) = 0 ]; then
+		echo "$dir: $version has no api number: the major is contract * 100 + api," \
+			"and api runs from 1 to 99" >&2
+		return 1
+	fi
+	if [ "$major" -ge 2 ] && [ "$major" != "$want" ] || { [ "$major" -lt 2 ] && [ "$want" -ge 2 ]; }; then
+		echo "$dir: $version does not match its module path $(import_path "$dir");" \
+			"scripts/major.sh $dir moves the path" >&2
+		return 1
+	fi
+}
+
 next_version() {
-	local dir="$1" last="$2" commits major minor patch
+	local dir="$1" last="$2" commits major minor patch want breaking=false
 	commits="$(git log "${last:+$last..}HEAD" --format='%s%n%b' -- $(pathspec "$dir"))"
 	if [ -z "$last" ]; then
 		echo 0.1.0
 		return
 	fi
 	IFS=. read -r major minor patch <<<"${last##*v}"
-	if grep -qE '^[a-z]+(\([^)]*\))?!:|^BREAKING CHANGE' <<<"$commits"; then
-		if [ "$major" != 0 ]; then
-			echo "$dir: a breaking change, but the major version is the chanx contract's;" \
-				"keep the API compatible, or force every module to the next major" >&2
+	want="$(path_major "$dir")"
+	grep -qE '^[a-z]+(\([^)]*\))?!:|^BREAKING CHANGE' <<<"$commits" && breaking=true
+	if [ "$major" = 0 ]; then
+		if $breaking; then
+			echo "0.$((minor + 1)).0"
+		elif grep -qE '^feat(\([^)]*\))?:' <<<"$commits"; then
+			echo "0.$((minor + 1)).0"
+		elif grep -qE '^(fix|perf)(\([^)]*\))?:' <<<"$commits"; then
+			echo "0.$minor.$((patch + 1))"
+		fi
+		return
+	fi
+	if [ "$want" -gt "$major" ]; then
+		# The path moved: the next api, or api 1 of a new contract (2 -> 201, 201 -> 301).
+		if [ "$want" != "$((major + 1))" ] && [ $((want % 100)) != 1 ]; then
+			echo "$dir: the module path is at v$want, but the last release is $last:" \
+				"the next api is v$((major + 1)), and a new contract starts at api 1" >&2
 			return 1
 		fi
-		echo "0.$((minor + 1)).0"
+		if ! $breaking; then
+			echo "$dir: the module path moved to v$want without a breaking commit;" \
+				"mark the commit that moved it (feat!: ...)" >&2
+			return 1
+		fi
+		echo "$want.0.0"
+	elif [ "$want" -lt "$major" ]; then
+		echo "$dir: the module path is at v$want, behind the last release $last" >&2
+		return 1
+	elif $breaking; then
+		echo "$dir: a breaking change needs the next major, and in Go that is a new module" \
+			"path: run scripts/major.sh $dir (make major MODULE=$dir), or keep the API compatible" >&2
+		return 1
 	elif grep -qE '^feat(\([^)]*\))?:' <<<"$commits"; then
 		echo "$major.$((minor + 1)).0"
 	elif grep -qE '^(fix|perf)(\([^)]*\))?:' <<<"$commits"; then
@@ -162,6 +214,7 @@ for i in "${!MODULES[@]}"; do
 	version="$(forced "$dir")"
 	version="${version:-$(next_version "$dir" "${LAST[i]}")}"
 	NEXT[i]="${version#v}"
+	[ -z "${NEXT[i]}" ] || check_version "$dir" "${NEXT[i]}"
 	TAG[i]="$(prefix "$dir")${NEXT[i]}"
 	if [ -n "${NEXT[i]}" ] && [ "${TAG[i]}" = "${LAST[i]}" ]; then
 		echo "${TAG[i]} is already released" >&2

@@ -87,14 +87,37 @@ docs: explain topic group names
 | --- | --- |
 | `fix`, `perf` | patch |
 | `feat` | minor |
-| `!` after the type, or a `BREAKING CHANGE:` footer | refused: the major is the chanx contract |
+| `!` after the type, or a `BREAKING CHANGE:` footer | the next major, once `make major` has moved the module path |
 | `docs`, `refactor`, `test`, `build`, `ci`, `chore` | none on their own |
 
-The major version is the chanx contract, the same for chanx, chanx-js and chanx-go, so
-within it the Go API only grows: deprecate and add instead of changing. A new contract
-moves every module to the next major together: `/v3` on each module path and import, then
-`scripts/release.sh .=3.0.0 layers=3.0.0 layers/redis=3.0.0 adapters/gin=3.0.0
-adapters/echo=3.0.0 adapters/fiber=3.0.0`.
+### The major version
+
+A module's major is `contract * 100 + api`: `v201.4.2` is chanx contract 2, API 1
+([how versions work](https://chanx.dev/#versions)).
+
+Go puts the major in the import path, so a breaking change costs every user an edit of
+their imports. Breaking changes stay rare here by choice: deprecate and add is still the
+default. When one is worth it:
+
+```bash
+make major MODULE=layers         # /v201 becomes /v202 in the module path and every import
+```
+
+Commit that with the change, as a breaking commit (`feat(layers)!: ...`). `make release`
+reads the major from `go.mod`: it refuses a breaking commit whose module path has not
+moved, and a path that moved without a breaking commit. Modules move on their own, as
+chanx-js packages do, so `layers` can be `/v202` while the root is `/v201`. A module
+whose imports were rewritten has a breaking commit too, because its API exposes the
+types of the module that moved: run `make major` for it as well.
+
+A new contract is released by every implementation together ([how](https://chanx.dev/#versions)).
+Every module then moves to api 1 of the new contract:
+
+```bash
+for m in layers layers/redis . adapters/gin adapters/echo adapters/fiber; do
+  make major MODULE=$m TO=301
+done
+```
 
 Scopes name the package or module: `layers`, `layers/redis`, `protocol`, `transport`,
 `nethttp`, `asyncapi`, `chanxtest`, `adapters/gin`, `examples`...
@@ -102,7 +125,7 @@ Scopes name the package or module: `layers`, `layers/redis`, `protocol`, `transp
 ## Releasing
 
 Maintainers only. Each module has its own version and changelog, as each chanx-js
-package does: `layers/vX.Y.Z` tags `go.chanx.dev/layers/v2`, `vX.Y.Z` tags the root module.
+package does: `layers/vX.Y.Z` tags `go.chanx.dev/layers/v201`, `vX.Y.Z` tags the root module.
 
 ```bash
 make release-dry                 # each module's next version and changelog, nothing changed
@@ -120,7 +143,8 @@ commit CI has not tagged yet. It makes every `go.mod` require the latest version
 repo's modules, so a released adapter requires the core it was tested with. Then it writes
 each released module's `CHANGELOG.md` and commits
 `chore(release): layers 0.3.0, adapters/gin 0.2.1`. It tags nothing.
-`scripts/release.sh layers=0.3.0` forces a module's version (`.` is the root).
+`scripts/release.sh layers=0.3.0` forces a module's version (`.` is the root); its major
+must be the one the module path names.
 
 A pushed Go tag is published for good: proxy.golang.org and sum.golang.org keep it even if
 the tag is deleted. So nothing is tagged until CI passes on main. Then `release.yml`, which
@@ -132,7 +156,7 @@ finishes whatever a failed one left. If CI fails on the release commit, push the
 directory outside the repo:
 
 ```bash
-go get go.chanx.dev/v2@vX.Y.Z go.chanx.dev/adapters/gin/v2@vX.Y.Z
+go get go.chanx.dev/v201@vX.Y.Z go.chanx.dev/adapters/gin/v201@vX.Y.Z
 ```
 
 A published version can never be changed. To withdraw a bad one, release the next patch

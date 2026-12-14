@@ -10,7 +10,7 @@ import (
 	"errors"
 	"strings"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 // BearerToken returns the token of an "Authorization: Bearer <token>" header.

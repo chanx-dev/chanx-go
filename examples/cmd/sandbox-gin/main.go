@@ -7,7 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	chanxgin "go.chanx.dev/adapters/gin/v2"
+	chanxgin "go.chanx.dev/adapters/gin/v201"
 	"go.chanx.dev/examples/sandbox"
 )
 

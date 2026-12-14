@@ -14,8 +14,8 @@ import (
 
 	goredis "github.com/redis/go-redis/v9"
 
-	"go.chanx.dev/layers/v2"
-	"go.chanx.dev/layers/v2/serializer"
+	"go.chanx.dev/layers/v201"
+	"go.chanx.dev/layers/v201/serializer"
 )
 
 // PubSubOptions configures the pub/sub layer.

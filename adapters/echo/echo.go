@@ -12,11 +12,11 @@ import (
 
 	"github.com/labstack/echo/v5"
 
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/asyncapi"
-	"go.chanx.dev/v2/protocol"
-	"go.chanx.dev/v2/transport"
-	"go.chanx.dev/v2/transport/coderws"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/asyncapi"
+	"go.chanx.dev/v201/protocol"
+	"go.chanx.dev/v201/transport"
+	"go.chanx.dev/v201/transport/coderws"
 )
 
 // Router is *echo.Echo or *echo.Group.

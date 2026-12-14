@@ -4,9 +4,9 @@ import (
 	"context"
 	"sync"
 
-	"go.chanx.dev/layers/v2"
-	chanx "go.chanx.dev/v2"
-	"go.chanx.dev/v2/protocol"
+	"go.chanx.dev/layers/v201"
+	chanx "go.chanx.dev/v201"
+	"go.chanx.dev/v201/protocol"
 )
 
 // SpyLayer wraps a layer and records what is sent through it, to assert on

@@ -10,7 +10,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"go.chanx.dev/v2/transport"
+	"go.chanx.dev/v201/transport"
 )
 
 // Options configures the upgrade.

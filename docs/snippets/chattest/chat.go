@@ -1,7 +1,7 @@
 // Package chattest holds the examples of the Testing guide.
 package chattest
 
-import chanx "go.chanx.dev/v2"
+import chanx "go.chanx.dev/v201"
 
 type ChatPayload struct {
 	Message string `json:"message"`

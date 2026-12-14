@@ -3,7 +3,7 @@ package chanx_test
 import (
 	"fmt"
 
-	chanx "go.chanx.dev/v2"
+	chanx "go.chanx.dev/v201"
 )
 
 type GreetPayload struct {

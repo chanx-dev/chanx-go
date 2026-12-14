@@ -8,7 +8,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/adaptor"
 
-	chanxfiber "go.chanx.dev/adapters/fiber/v2"
+	chanxfiber "go.chanx.dev/adapters/fiber/v201"
 	"go.chanx.dev/examples/sandbox"
 )
 
