@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.1 (2026-12-14)
+
+### Bug fixes
+- Validate one handler as a union discriminated by action, and refuse a null version
+
+### Documentation
+- List chanx-rs, the Rust implementation
+
+### Maintenance
+- Bump golang.org/x/net to v0.64.0 for GO-2026-7051 and GO-2026-7052
+
 ## 2.3.0 (2026-11-11)
 
 ### Features
