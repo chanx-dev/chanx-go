@@ -36,7 +36,7 @@ type Options struct {
 
 type entry struct {
 	expires time.Time
-	msg     layers.Message
+	data    []byte // serialized once: every receiver decodes its own copy
 }
 
 type queue struct {
@@ -54,6 +54,7 @@ type Layer struct {
 	mu       sync.Mutex
 	channels map[string]*queue
 	groups   map[string]map[string]time.Time // group -> channel -> joined at
+	sweepAt  time.Time                       // nothing expires before it; zero when nothing can
 	closed   chan struct{}
 	once     sync.Once
 }
@@ -163,7 +164,7 @@ func (l *Layer) Send(_ context.Context, channel string, msg layers.Message) erro
 	if err := layers.ValidChannelName(channel); err != nil {
 		return err
 	}
-	copied, err := roundTrip(msg)
+	data, err := serializer.JSON.Marshal(msg)
 	if err != nil {
 		return err
 	}
@@ -172,15 +173,17 @@ func (l *Layer) Send(_ context.Context, channel string, msg layers.Message) erro
 	if l.isClosed() {
 		return layers.ErrClosed
 	}
-	return l.sendLocked(channel, copied)
+	return l.sendLocked(channel, data)
 }
 
-func (l *Layer) sendLocked(channel string, msg layers.Message) error {
+func (l *Layer) sendLocked(channel string, data []byte) error {
 	q := l.queueLocked(channel)
 	if len(q.items) >= q.capacity {
 		return layers.ErrChannelFull
 	}
-	q.items = append(q.items, entry{expires: time.Now().Add(l.opts.Expiry), msg: msg})
+	expires := time.Now().Add(l.opts.Expiry)
+	q.items = append(q.items, entry{expires: expires, data: data})
+	l.expiresAt(expires)
 	select {
 	case q.wake <- struct{}{}:
 	default:
@@ -211,8 +214,7 @@ func (l *Layer) Receive(ctx context.Context, channel string) (layers.Message, er
 				}
 			}
 			l.mu.Unlock()
-			// Copied again, so two receives of one channel never share a map.
-			return roundTrip(e.msg)
+			return decode(e.data)
 		}
 		wake := q.wake
 		l.mu.Unlock()
@@ -246,8 +248,31 @@ func (l *Layer) removeFromGroupsLocked(channel string) {
 
 // cleanExpiredLocked drops expired messages and memberships. A channel with an
 // expired message is taken out of every group: nobody is reading it.
+// expiresAt records that something expires at t.
+func (l *Layer) expiresAt(t time.Time) {
+	if l.sweepAt.IsZero() || t.Before(l.sweepAt) {
+		l.sweepAt = t
+	}
+}
+
 func (l *Layer) cleanExpiredLocked() {
 	now := time.Now()
+	if l.sweepAt.IsZero() || now.Before(l.sweepAt) {
+		return
+	}
+	l.sweepAt = time.Time{}
+	defer func() {
+		for _, q := range l.channels {
+			if len(q.items) > 0 {
+				l.expiresAt(q.items[0].expires)
+			}
+		}
+		for _, members := range l.groups {
+			for _, joined := range members {
+				l.expiresAt(joined.Add(l.opts.GroupExpiry))
+			}
+		}
+	}()
 	for name, q := range l.channels {
 		expired := false
 		for len(q.items) > 0 && q.items[0].expires.Before(now) {
@@ -286,7 +311,9 @@ func (l *Layer) GroupAdd(_ context.Context, group, channel string) error {
 	if l.groups[group] == nil {
 		l.groups[group] = map[string]time.Time{}
 	}
-	l.groups[group][channel] = time.Now()
+	joined := time.Now()
+	l.groups[group][channel] = joined
+	l.expiresAt(joined.Add(l.opts.GroupExpiry))
 	return nil
 }
 
@@ -312,7 +339,7 @@ func (l *Layer) GroupSend(_ context.Context, group string, msg layers.Message) e
 	if err := layers.ValidGroupName(group); err != nil {
 		return err
 	}
-	copied, err := roundTrip(msg)
+	data, err := serializer.JSON.Marshal(msg)
 	if err != nil {
 		return err
 	}
@@ -323,12 +350,8 @@ func (l *Layer) GroupSend(_ context.Context, group string, msg layers.Message) e
 	}
 	l.cleanExpiredLocked()
 	for channel := range l.groups[group] {
-		// Each member gets its own copy; a full member is skipped.
-		own, err := roundTrip(copied)
-		if err != nil {
-			return err
-		}
-		_ = l.sendLocked(channel, own)
+		// A full member is skipped.
+		_ = l.sendLocked(channel, data)
 	}
 	return nil
 }
@@ -355,11 +378,7 @@ func (l *Layer) Close() error {
 	return nil
 }
 
-func roundTrip(msg layers.Message) (layers.Message, error) {
-	data, err := serializer.JSON.Marshal(msg)
-	if err != nil {
-		return nil, err
-	}
+func decode(data []byte) (layers.Message, error) {
 	v, err := serializer.JSON.Unmarshal(data)
 	if err != nil {
 		return nil, err
