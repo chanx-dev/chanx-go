@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -277,7 +278,19 @@ type Field struct {
 // Fields lists t's JSON fields in declaration order. When several fields share
 // a JSON name, encoding/json's rule picks one: the shallowest, then the only
 // tagged one at that depth; a tie drops the name.
+//
+// The result is cached and shared: callers must not modify it.
 func Fields(t reflect.Type) []Field {
+	if cached, ok := fieldCache.Load(t); ok {
+		return cached.([]Field)
+	}
+	cached, _ := fieldCache.LoadOrStore(t, fieldsOf(t))
+	return cached.([]Field)
+}
+
+var fieldCache sync.Map // reflect.Type to []Field
+
+func fieldsOf(t reflect.Type) []Field {
 	type candidate struct {
 		Field
 		depth  int

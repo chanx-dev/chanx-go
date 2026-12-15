@@ -44,6 +44,8 @@ type Conn struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 	outbox chan outItem
+	jobs   chan func()
+	idle   atomic.Int32
 	closed atomic.Bool
 	sem    chan struct{}
 
@@ -95,6 +97,7 @@ func newConn(e *Engine, r *Route, ws transport.Conn, req *Request, parent contex
 		ctx:     ctx,
 		cancel:  cancel,
 		outbox:  make(chan outItem, e.cfg.OutboxSize),
+		jobs:    make(chan func()),
 		subs:    map[string]*subscription{},
 	}
 	if c.Query == nil {
@@ -333,15 +336,22 @@ func (c *Conn) run() {
 				return
 			}
 		}
-		// One goroutine per frame: a slow handler never blocks the socket.
-		inflight.Go(func() {
+		inflight.Add(1)
+		work := func() {
+			defer inflight.Done()
 			defer func() {
 				if c.sem != nil {
 					<-c.sem
 				}
 			}()
 			job()
-		})
+		}
+		// One goroutine per frame in flight: a slow handler never blocks the socket.
+		select {
+		case c.jobs <- work:
+		default:
+			go c.worker(work)
+		}
 	}
 	var ordered inOrder
 	for {
@@ -363,6 +373,30 @@ func (c *Conn) run() {
 			}
 		default:
 			run(job)
+		}
+	}
+}
+
+// maxIdleWorkers is how many finished frame goroutines a connection keeps for
+// its next frames.
+const maxIdleWorkers = 4
+
+// worker runs work, then waits for the connection's next frames: a goroutine
+// that already ran a frame has a stack grown for it, which a new one pays for
+// again.
+func (c *Conn) worker(work func()) {
+	for {
+		work()
+		if c.idle.Add(1) > maxIdleWorkers {
+			c.idle.Add(-1)
+			return
+		}
+		select {
+		case work = <-c.jobs:
+			c.idle.Add(-1)
+		case <-c.ctx.Done():
+			c.idle.Add(-1)
+			return
 		}
 	}
 }

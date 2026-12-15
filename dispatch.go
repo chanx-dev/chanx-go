@@ -32,20 +32,20 @@ func (c *Conn) prepare(typ transport.MessageType, data []byte) (job func(), orde
 		c.rejectFrame(base, "binary frames are not supported")
 		return nil, ""
 	}
-	if !json.Valid(data) {
-		var v any
-		err := json.Unmarshal(data, &v)
-		reason := "invalid JSON"
-		if err != nil {
-			reason = err.Error()
+	v, ok := parseFrame(data)
+	if !ok {
+		dec := json.NewDecoder(bytes.NewReader(data))
+		dec.UseNumber()
+		if err := dec.Decode(&v); err != nil || !jsonSpace(data[dec.InputOffset():]) {
+			var discard any
+			reason := "invalid JSON"
+			if err := json.Unmarshal(data, &discard); err != nil {
+				reason = err.Error()
+			}
+			c.rejectFrame(base, reason)
+			return nil, ""
 		}
-		c.rejectFrame(base, reason)
-		return nil, ""
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
-	var v any
-	_ = dec.Decode(&v)
 	obj, ok := v.(map[string]any)
 	if !ok {
 		c.validationError(base, c.def, []Issue{{Type: "model_type", Loc: []any{}, Msg: "Input should be a valid dictionary or instance of Envelope"}}, v)
@@ -249,12 +249,15 @@ func decodeMessage(handlers map[string]*handler, content map[string]any) (*handl
 		return nil, reflect.Value{}, []Issue{{Type: "union_tag_not_found", Loc: []any{}, Msg: "Unable to extract tag using discriminator 'action'"}}, nil
 	}
 	var h *handler
-	tag := schema.PyRepr(rawAction)
-	if s, ok := rawAction.(string); ok {
-		tag = s
-		h = handlers[s]
+	action, isString := rawAction.(string)
+	if isString {
+		h = handlers[action]
 	}
 	if h == nil {
+		tag := action
+		if !isString {
+			tag = schema.PyRepr(rawAction)
+		}
 		return nil, reflect.Value{}, []Issue{{Type: "union_tag_invalid", Loc: []any{}, Msg: fmt.Sprintf(
 			"Input tag '%s' found using 'action' does not match any of the expected tags: %s", tag, expectedTags(handlers))}}, nil
 	}
@@ -301,11 +304,17 @@ func decodePayload(info *MessageInfo, content map[string]any, prefix []any) (ref
 	if err != nil {
 		return msg, []Issue{{Type: "value_error", Loc: loc, Msg: err.Error()}}
 	}
-	data, err := json.Marshal(jsonFloats(raw))
-	if err != nil {
-		return msg, []Issue{{Type: "value_error", Loc: loc, Msg: err.Error()}}
+	var val reflect.Value
+	var issues []Issue
+	if parsedJSON(raw) {
+		val, issues = v.DecodeValue(raw, loc)
+	} else {
+		data, err := json.Marshal(jsonFloats(raw))
+		if err != nil {
+			return msg, []Issue{{Type: "value_error", Loc: loc, Msg: err.Error()}}
+		}
+		val, issues = v.Decode(data, loc)
 	}
-	val, issues := v.Decode(data, loc)
 	if len(issues) > 0 {
 		return msg, issues
 	}
@@ -541,4 +550,38 @@ func (c *Conn) handleEvent(ctx *Context, def *consumerDef, data any) {
 	if c.route.sendCompletion() {
 		_ = ctx.Push(EventCompleteMessage{})
 	}
+}
+
+// jsonSpace reports whether rest holds only JSON whitespace.
+func jsonSpace(rest []byte) bool {
+	for _, c := range rest {
+		if c != ' ' && c != '\t' && c != '\r' && c != '\n' {
+			return false
+		}
+	}
+	return true
+}
+
+// parsedJSON reports whether v is what a json.Decoder with UseNumber produces,
+// which a Validator takes without another round through JSON.
+func parsedJSON(v any) bool {
+	switch x := v.(type) {
+	case nil, bool, string, json.Number:
+		return true
+	case map[string]any:
+		for _, val := range x {
+			if !parsedJSON(val) {
+				return false
+			}
+		}
+		return true
+	case []any:
+		for _, val := range x {
+			if !parsedJSON(val) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }

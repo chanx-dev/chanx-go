@@ -28,45 +28,50 @@ type stamp struct {
 // that order. payload is any JSON-able value; its floats keep a decimal point, as
 // on a layer-forwarded frame.
 func encodeFrame(action string, payload any, st stamp) ([]byte, error) {
-	tree, err := frameTree(reflect.ValueOf(payload))
-	if err != nil {
-		return nil, err
+	b := make([]byte, 0, 128)
+	b = append(b, `{"action":`...)
+	b = appendString(b, action)
+	b = append(b, `,"payload":`...)
+	fast := false
+	if !st.camel {
+		start := len(b)
+		if b, fast = appendFrame(b, reflect.ValueOf(payload)); !fast {
+			b = b[:start]
+		}
 	}
-	var p []byte
-	if st.camel {
-		p, err = camelJSON(tree)
-	} else {
-		p, err = json.Marshal(jsonFloats(tree))
+	if !fast {
+		tree, err := frameTree(reflect.ValueOf(payload))
+		if err != nil {
+			return nil, err
+		}
+		var p []byte
+		if st.camel {
+			p, err = camelJSON(tree)
+		} else {
+			p, err = json.Marshal(jsonFloats(tree))
+		}
+		if err != nil {
+			return nil, err
+		}
+		b = append(b, p...)
 	}
-	if err != nil {
-		return nil, err
-	}
-	var b bytes.Buffer
-	b.WriteString(`{"action":`)
-	a, _ := json.Marshal(action)
-	b.Write(a)
-	b.WriteString(`,"payload":`)
-	b.Write(p)
 	if st.ref != nil || st.inTopic {
-		b.WriteString(`,"version":`)
-		b.WriteString(strconv.Itoa(protocol.Version))
+		b = append(b, `,"version":`...)
+		b = strconv.AppendInt(b, protocol.Version, 10)
 	}
 	if st.inTopic {
-		t, _ := json.Marshal(st.topic)
-		b.WriteString(`,"topic":`)
-		b.Write(t)
+		b = append(b, `,"topic":`...)
+		b = appendString(b, st.topic)
 	}
 	if st.ref != nil {
-		r, _ := json.Marshal(*st.ref)
-		b.WriteString(`,"ref":`)
-		b.Write(r)
+		b = append(b, `,"ref":`...)
+		b = appendString(b, *st.ref)
 	}
 	if st.inTopic && st.seq != nil {
-		b.WriteString(`,"seq":`)
-		b.WriteString(strconv.FormatInt(*st.seq, 10))
+		b = append(b, `,"seq":`...)
+		b = strconv.AppendInt(b, *st.seq, 10)
 	}
-	b.WriteByte('}')
-	return b.Bytes(), nil
+	return append(b, '}'), nil
 }
 
 // encodeRaw writes a layer-forwarded message (a group message) as it came.

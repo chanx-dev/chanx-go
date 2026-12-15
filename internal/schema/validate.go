@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"math/big"
 	"reflect"
@@ -30,6 +31,8 @@ type Validator struct {
 	t        reflect.Type
 	Schema   *jsonschema.Schema // with $defs
 	compiled *santhosh.Schema
+	fast     decoder
+	defaults bool
 }
 
 // NewValidator compiles the schema of t.
@@ -57,18 +60,36 @@ func NewValidator(t reflect.Type) (*Validator, error) {
 	if err != nil {
 		return nil, fmt.Errorf("schema of %s: %w", t, err)
 	}
-	return &Validator{t: t, Schema: &doc, compiled: compiled}, nil
+	return &Validator{t: t, Schema: &doc, compiled: compiled, fast: fastDecoder(t), defaults: hasDefaults(t)}, nil
 }
 
 // Decode validates raw and decodes it into a new value of the validator's type,
 // filling `default` tags first and running an optional Validate() error method.
 // Issue locations start with prefix.
 func (v *Validator) Decode(raw []byte, prefix []any) (reflect.Value, []Issue) {
-	out := reflect.New(v.t)
 	inst, err := santhosh.UnmarshalJSON(bytes.NewReader(raw))
 	if err != nil {
-		return out.Elem(), []Issue{{"json_invalid", slices.Clone(prefix), "Invalid JSON: " + err.Error()}}
+		return reflect.New(v.t).Elem(), []Issue{{"json_invalid", slices.Clone(prefix), "Invalid JSON: " + err.Error()}}
 	}
+	return v.DecodeValue(inst, prefix)
+}
+
+// DecodeValue is Decode for a value already parsed with json.Number numbers.
+// inst is not modified.
+func (v *Validator) DecodeValue(inst any, prefix []any) (reflect.Value, []Issue) {
+	if v.fast != nil {
+		out := reflect.New(v.t)
+		if v.defaults {
+			ApplyDefaults(out)
+		}
+		if v.fast(inst, out.Elem()) {
+			if err := callValidate(out); err != nil {
+				return out.Elem(), []Issue{{"value_error", slices.Clone(prefix), "Value error, " + err.Error()}}
+			}
+			return out.Elem(), nil
+		}
+	}
+	out := reflect.New(v.t)
 	if issues := v.Check(inst, prefix); len(issues) > 0 {
 		return out.Elem(), issues
 	}
@@ -115,25 +136,48 @@ func (v *Validator) Check(inst any, prefix []any) []Issue {
 // integral rewrites integral numbers ("1.0", "1e3") as integers: valid for an
 // int field, but refused by encoding/json.
 func integral(v any) any {
+	out, _ := integralOf(v)
+	return out
+}
+
+// integralOf copies only the containers it changes: the caller may still hold v.
+func integralOf(v any) (any, bool) {
 	switch x := v.(type) {
 	case json.Number:
 		s := string(x)
 		if strings.ContainsAny(s, ".eE") {
 			if f, err := x.Float64(); err == nil && f == math.Trunc(f) && math.Abs(f) < 1<<53 {
-				return json.Number(strconv.FormatInt(int64(f), 10))
+				return json.Number(strconv.FormatInt(int64(f), 10)), true
 			}
 		}
-		return x
 	case map[string]any:
+		var out map[string]any
 		for k, val := range x {
-			x[k] = integral(val)
+			if nv, changed := integralOf(val); changed {
+				if out == nil {
+					out = maps.Clone(x)
+				}
+				out[k] = nv
+			}
+		}
+		if out != nil {
+			return out, true
 		}
 	case []any:
+		var out []any
 		for i, val := range x {
-			x[i] = integral(val)
+			if nv, changed := integralOf(val); changed {
+				if out == nil {
+					out = slices.Clone(x)
+				}
+				out[i] = nv
+			}
+		}
+		if out != nil {
+			return out, true
 		}
 	}
-	return v
+	return v, false
 }
 
 type mapper struct {
