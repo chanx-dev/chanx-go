@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/labstack/echo/v5 v5.4.2
-	go.chanx.dev/v201 v201.0.0
+	go.chanx.dev/v201 v201.0.1
 )
 
 require (
@@ -13,7 +13,7 @@ require (
 	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
-	go.chanx.dev/layers/v201 v201.0.0 // indirect
+	go.chanx.dev/layers/v201 v201.0.1 // indirect
 	golang.org/x/text v0.40.0 // indirect
 )
 

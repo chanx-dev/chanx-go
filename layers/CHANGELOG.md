@@ -1,5 +1,13 @@
 # Changelog
 
+## 201.0.1 (2026-12-15)
+
+### Maintenance
+- **layers**: Benchmark a group send to the in-memory layer
+
+### Performance
+- **layers**: Sweep the in-memory layer only when something can expire, and serialize a group message once
+
 ## 201.0.0 (2026-12-14)
 
 ### Features
@@ -13,12 +21,12 @@
 ### Maintenance
 - Release each module at its own version
 
-## 0.2.0 (2026-12-14)
+## 0.2.0 (2026-12-15)
 
 ### Features
 - Move the module path to go.chanx.dev
 
-## 0.1.0 (2026-12-14)
+## 0.1.0 (2026-12-15)
 
 ### Documentation
 - Add readme, guide and agents guide

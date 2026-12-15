@@ -1,11 +1,19 @@
 # Changelog
 
+## 201.0.1 (2026-12-15)
+
+### Maintenance
+- Bump the Pages actions to the releases that deploy
+
+### Performance
+- Parse, validate and encode plain frames directly, and reuse a connection's frame goroutines
+
 ## 201.0.0 (2026-12-14)
 
 ### Features
 - Carry the chanx contract in the major version: v201 is contract 2, API 1, and import paths move from /v2 to /v201
 
-## 2.3.1 (2026-12-14)
+## 2.3.1 (2026-12-15)
 
 ### Bug fixes
 - Validate one handler as a union discriminated by action, and refuse a null version

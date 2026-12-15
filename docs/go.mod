@@ -12,8 +12,8 @@ require (
 	go.chanx.dev/adapters/fiber/v201 v201.0.0
 	go.chanx.dev/adapters/gin/v201 v201.0.0
 	go.chanx.dev/layers/redis/v201 v201.0.0
-	go.chanx.dev/layers/v201 v201.0.0
-	go.chanx.dev/v201 v201.0.0
+	go.chanx.dev/layers/v201 v201.0.1
+	go.chanx.dev/v201 v201.0.1
 )
 
 require (

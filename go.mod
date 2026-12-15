@@ -9,7 +9,7 @@ require (
 	github.com/google/jsonschema-go v0.4.3
 	github.com/gorilla/websocket v1.5.3
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
-	go.chanx.dev/layers/v201 v201.0.0
+	go.chanx.dev/layers/v201 v201.0.1
 	go.uber.org/goleak v1.3.0
 )
 
